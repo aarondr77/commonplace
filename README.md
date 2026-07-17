@@ -50,3 +50,66 @@ on a device via TestFlight.
 
 > **Note:** this project must be built on **macOS with Xcode** — a native iOS app
 > can't be compiled on Linux. All code here is ready to open and run on a Mac.
+
+## Run locally on your Mac (for testing)
+
+Prerequisites: **macOS + Xcode 15 or newer**, and [Homebrew](https://brew.sh).
+
+1. **Clone the repo**
+   ```bash
+   git clone https://github.com/aarondr77/commonplace.git
+   cd commonplace
+   ```
+
+2. **Set up Supabase** (one time)
+   ```bash
+   brew install supabase/tap/supabase
+   supabase link --project-ref YOUR_PROJECT_REF   # from your Supabase project's URL
+   supabase db push                               # applies supabase/migrations/*
+   ```
+   Then in the Supabase dashboard → **Authentication → Providers → Phone**, enable
+   phone auth and configure an SMS provider (e.g. Twilio) so OTP codes can be sent.
+   (No Supabase project yet? Create one at <https://supabase.com/dashboard>.)
+
+3. **Add your secrets**
+   ```bash
+   cd ios
+   cp Secrets.example.xcconfig Secrets.xcconfig
+   ```
+   Edit `ios/Secrets.xcconfig` with values from **Supabase → Project Settings → API**:
+   - `SUPABASE_URL` — your project URL (keep the `//` escaping shown in the example).
+   - `SUPABASE_ANON_KEY` — the public anon key.
+   - `DEVELOPMENT_TEAM` — your Apple Developer Team ID (Xcode → Settings → Accounts).
+
+   `Secrets.xcconfig` is gitignored, so your keys stay out of git.
+
+4. **Generate & open the Xcode project**
+   ```bash
+   brew install xcodegen
+   cd ios
+   xcodegen generate
+   open Commonplace.xcodeproj
+   ```
+
+5. **Run**
+   - **iPhone Simulator** — pick a simulator and press ▶. Good for the map, auth,
+     and creating items. Note the simulator can't take real photos, and you must
+     fake location via **Features → Location** (or **Debug → Simulate Location**)
+     to test song-drop arrival.
+   - **Real iPhone** (recommended — this app is about being out in the city) — in
+     the **Commonplace** target → *Signing & Capabilities*, select your team and add
+     **Push Notifications** and **Background Modes** (*Location updates* + *Remote
+     notifications*). Plug in your phone, select it, and press ▶.
+
+### Testing the song-drop flow
+
+You need two accounts whose contacts include each other (so they're mutual friends):
+
+1. Sign in as User A and User B (two devices, or a device + simulator).
+2. User A drops a song at a location.
+3. User B — with **Always** location permission — enters (or simulates) that
+   location and receives the notification. The drop is then marked delivered so it
+   won't fire again.
+
+For full details (TestFlight distribution, capabilities, permissions), see
+**[docs/BUILD.md](docs/BUILD.md)**.
