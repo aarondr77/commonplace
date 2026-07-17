@@ -1,0 +1,35 @@
+# Supabase local/project configuration for Commonplace.
+# `project_id` is used by the CLI for `supabase link`. Replace with your ref if desired.
+project_id = "commonplace"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+# Base URL of your app for links; not critical for phone OTP.
+site_url = "commonplace://auth-callback"
+# Phone auth (SMS OTP). Configure an SMS provider (Twilio, etc.) in the dashboard
+# under Authentication → Providers → Phone before this works end-to-end.
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+
+[edge_runtime]
+enabled = true

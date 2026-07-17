@@ -1,0 +1,48 @@
+# XcodeGen spec — generates Commonplace.xcodeproj on macOS.
+# Usage:  cd ios && xcodegen generate && open Commonplace.xcodeproj
+name: Commonplace
+
+options:
+  bundleIdPrefix: com.commonplace
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+packages:
+  Supabase:
+    url: https://github.com/supabase-community/supabase-swift
+    # Pinned exactly for reproducibility. If Xcode fails to resolve/build with your
+    # toolchain, bump this to a newer 2.x tag (a few Storage/Auth signatures moved
+    # in later 2.x releases — see docs/BUILD.md).
+    exactVersion: 2.5.1
+
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    DEVELOPMENT_LANGUAGE: en
+
+targets:
+  Commonplace:
+    type: application
+    platform: iOS
+    # Secrets.xcconfig (gitignored) supplies SUPABASE_URL / SUPABASE_ANON_KEY /
+    # DEVELOPMENT_TEAM. Copy Secrets.example.xcconfig to Secrets.xcconfig first.
+    configFiles:
+      Debug: Secrets.xcconfig
+      Release: Secrets.xcconfig
+    sources:
+      - path: Commonplace
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.commonplace.app
+        INFOPLIST_FILE: Commonplace/Resources/Info.plist
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(DEVELOPMENT_TEAM)
+        ENABLE_PREVIEWS: YES
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - package: Supabase
+        product: Supabase
