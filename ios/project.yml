@@ -14,7 +14,7 @@ packages:
     # Pinned exactly for reproducibility. If Xcode fails to resolve/build with your
     # toolchain, bump this to a newer 2.x tag (a few Storage/Auth signatures moved
     # in later 2.x releases — see docs/BUILD.md).
-    exactVersion: 2.5.1
+    exactVersion: 2.54.1
 
 settings:
   base:

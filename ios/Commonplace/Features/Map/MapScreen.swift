@@ -8,6 +8,7 @@ struct MapScreen: View {
     @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var selected: AnyMapAnnotation?
     @State private var showCompose = false
+    @State private var didFrameContent = false
 
     var body: some View {
         NavigationStack {
@@ -25,7 +26,9 @@ struct MapScreen: View {
                 MapCompass()
             }
             .overlay(alignment: .top) { KindFilterBar() }
+            .overlay { emptyStateOverlay }
             .overlay(alignment: .bottomTrailing) { composeButton }
+            .onChange(of: mapStore.annotations.count) { _, _ in frameContentIfNeeded() }
             .sheet(item: $selected) { ann in
                 MapItemDetailView(annotation: ann)
                     .presentationDetents([.medium, .large])
@@ -53,6 +56,48 @@ struct MapScreen: View {
                 .shadow(radius: 4, y: 2)
         }
         .padding(20)
+    }
+
+    @ViewBuilder private var emptyStateOverlay: some View {
+        if mapStore.annotations.isEmpty && !mapStore.isLoading {
+            VStack(spacing: 10) {
+                Image(systemName: "map")
+                    .font(.system(size: 40))
+                    .foregroundStyle(.secondary)
+                Text("Nothing here yet")
+                    .font(.headline)
+                Text("Tap ")
+                    .foregroundStyle(.secondary)
+                + Text(Image(systemName: "plus.circle.fill")).foregroundStyle(.tint)
+                + Text(" to leave a photo, review, or song — or connect contacts to see friends' spots.")
+                    .foregroundStyle(.secondary)
+            }
+            .font(.subheadline)
+            .multilineTextAlignment(.center)
+            .padding(24)
+            .frame(maxWidth: 320)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
+            .padding(40)
+            .allowsHitTesting(false)
+        }
+    }
+
+    /// Frames all annotations once, so content is visible even without a location fix.
+    private func frameContentIfNeeded() {
+        guard !didFrameContent, location.currentLocation == nil else { return }
+        let coords = mapStore.annotations.map(\.coordinate)
+        guard !coords.isEmpty else { return }
+        didFrameContent = true
+        let lats = coords.map(\.latitude), lngs = coords.map(\.longitude)
+        let center = CLLocationCoordinate2D(
+            latitude: (lats.min()! + lats.max()!) / 2,
+            longitude: (lngs.min()! + lngs.max()!) / 2)
+        let span = MKCoordinateSpan(
+            latitudeDelta: max((lats.max()! - lats.min()!) * 1.4, 0.02),
+            longitudeDelta: max((lngs.max()! - lngs.min()!) * 1.4, 0.02))
+        withAnimation {
+            camera = .region(MKCoordinateRegion(center: center, span: span))
+        }
     }
 }
 

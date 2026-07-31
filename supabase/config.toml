@@ -31,5 +31,23 @@ site_url = "commonplace://auth-callback"
 enable_signup = true
 enable_confirmations = true
 
+# Local dev only (affects `supabase start`, never the linked cloud project):
+# gotrue needs *some* SMS provider enabled to accept phone logins, so we point
+# at a dummy Twilio config. Real texts are never sent — the `test_otp` numbers
+# below short-circuit with fixed codes, so you can sign in on the Simulator
+# without an SMS provider. In production, configure a real provider in the
+# Supabase dashboard (Authentication → Providers → Phone).
+[auth.sms.twilio]
+enabled = true
+account_sid = "ACtest00000000000000000000000000000"
+message_service_sid = "MGtest00000000000000000000000000000"
+auth_token = "env(TWILIO_AUTH_TOKEN)"
+
+# Sign in locally with these numbers + fixed codes (no SMS provider needed).
+# Matches the demo accounts created by scripts/seed_demo.py.
+[auth.sms.test_otp]
+15551234567 = "123456"
+15557654321 = "654321"
+
 [edge_runtime]
 enabled = true
