@@ -109,8 +109,9 @@ private struct CreateSongDropParams: Encodable, Sendable {
 private struct NearParams: Encodable, Sendable {
     let lat, lng, radiusM: Double
     enum CodingKeys: String, CodingKey {
-        case lat, lng
-        case radiusM = "radius_m"
+        case lat = "in_lat"
+        case lng = "in_lng"
+        case radiusM = "in_radius_m"
     }
 }
 
